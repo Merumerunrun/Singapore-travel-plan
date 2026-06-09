@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新加坡5天旅游计划</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet 1.9.4 CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+  <!-- LZ-String 1.5.0 -->
+  <script src="https://unpkg.com/lz-string@1.5.0/libs/lz-string.min.js"></script>
+
+  <style>
+    /* ========== CSS Custom Properties ========== */
+    :root {
+      --primary: #006D77;
+      --primary-dark: #004E56;
+      --primary-light: #83C5BE;
+      --accent: #E29578;
+      --accent-light: #FFDDD2;
+      --bg: #F8F9FA;
+      --text: #2D3436;
+      --text-light: #636E72;
+      --card-bg: #FFFFFF;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      --radius: 16px;
+      --radius-sm: 8px;
+      --sidebar-w: 380px;
+      --header-h: 64px;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    /* ========== Reset & Base ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ========== App Shell ========== */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ========== Header ========== */
+    .header {
+      height: var(--header-h);
+      background: var(--card-bg);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 1000;
+      position: relative;
+    }
+
+    .header-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .header-titles {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-light);
+      letter-spacing: 0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ========== Main Layout ========== */
+    .main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* ========== Sidebar ========== */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      border-right: 1px solid rgba(0, 0, 0, 0.06);
+      z-index: 500;
+      overflow: hidden;
+    }
+
+    .sidebar-handle {
+      display: none;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      border-bottom: 1px solid #eee;
+      flex-shrink: 0;
+      background: var(--card-bg);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-light);
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: var(--font-body);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .tab:hover {
+      color: var(--primary);
+    }
+
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      padding: 16px;
+    }
+
+    /* ========== Map Container ========== */
+    .map-container {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ========== Button System ========== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1.4;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: #d48466;
+      border-color: #d48466;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: rgba(0, 109, 119, 0.06);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-light);
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(0, 0, 0, 0.04);
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 4px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    /* ========== Scrollbar ========== */
+    .sidebar-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-content::-webkit-scrollbar-thumb {
+      background: #ddd;
+      border-radius: 3px;
+    }
+
+    .sidebar-content::-webkit-scrollbar-thumb:hover {
+      background: #ccc;
+    }
+
+    /* ========== Custom Map Markers ========== */
+    .custom-marker { background: none !important; border: none !important; }
+
+    /* ========== Map Popup Styles ========== */
+    .leaflet-popup-content-wrapper { border-radius: 12px !important; padding: 0 !important; box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important; }
+    .leaflet-popup-content { margin: 16px !important; font-family: 'Inter', sans-serif; min-width: 260px; max-width: 300px; }
+    .leaflet-popup-close-button { top: 8px !important; right: 8px !important; font-size: 18px !important; color: #999 !important; }
+    .popup-content { }
+
+    /* ========== Map Legend Styles ========== */
+    .map-legend {
+      background: white;
+      padding: 10px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      line-height: 1.6;
+      min-width: 100px;
+    }
+    .map-legend .legend-title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .map-legend .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-light);
+    }
+    .map-legend .legend-item span:first-child {
+      width: 20px;
+      text-align: center;
+    }
+    .map-legend hr {
+      margin: 6px 0;
+      border: none;
+      border-top: 1px solid #eee;
+    }
+
+    /* ========== Sidebar Day Selector ========== */
+    .day-selector {
+      display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto;
+      padding-bottom: 4px; flex-shrink: 0;
+    }
+    .day-btn {
+      flex-shrink: 0; padding: 8px 14px; border-radius: var(--radius-sm);
+      border: 1.5px solid #e0e0e0; background: #fff;
+      font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-light);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .day-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+    .day-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .day-btn .day-num { font-size: 16px; display: block; text-align: center; }
+    .day-btn .day-label { font-size: 11px; font-weight: 400; opacity: 0.8; }
+
+    /* ========== Attraction Card ========== */
+    .attr-card {
+      display: flex; gap: 12px; padding: 12px; border-radius: var(--radius-sm);
+      background: var(--card-bg); border: 1px solid #f0f0f0;
+      margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+    }
+    .attr-card:hover { border-color: var(--primary-light); box-shadow: var(--shadow); }
+    .attr-card-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .attr-card-body { flex: 1; min-width: 0; }
+    .attr-card-title { font-weight: 600; font-size: 14px; color: var(--text); }
+    .attr-card-meta { font-size: 12px; color: var(--text-light); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .attr-card-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+    .attr-tag {
+      display: inline-block; padding: 1px 7px; border-radius: 4px;
+      font-size: 11px; font-weight: 500;
+    }
+    .attr-tag-indoor { background: #E8F8F5; color: #1ABC9C; }
+    .attr-tag-outdoor { background: #FEF5E7; color: #F39C12; }
+    .attr-card-actions { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+    .attr-pin-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e0e0e0;
+      background: #fff; cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .attr-pin-btn:hover { border-color: var(--primary); background: rgba(0,109,119,0.06); }
+    .attr-pin-btn.done { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .attr-pin-btn.want { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ========== Search & Filter ========== */
+    .search-box {
+      width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1.5px solid #e0e0e0; font-family: var(--font-body); font-size: 14px;
+      outline: none; transition: border-color 0.2s; margin-bottom: 12px;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .filter-group { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-chip {
+      padding: 4px 12px; border-radius: 20px; border: 1.5px solid #e0e0e0;
+      background: #fff; font-family: var(--font-body); font-size: 12px;
+      cursor: pointer; transition: all 0.2s; color: var(--text-light);
+    }
+    .filter-chip:hover { border-color: var(--primary-light); color: var(--primary); }
+    .filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* ========== Weather Card ========== */
+    .weather-summary {
+      background: linear-gradient(135deg, #006D77 0%, #83C5BE 100%);
+      border-radius: var(--radius); padding: 16px; color: #fff; margin-bottom: 16px;
+    }
+    .weather-summary h3 { font-family: var(--font-display); font-size: 16px; margin-bottom: 4px; }
+    .weather-summary p { font-size: 13px; opacity: 0.9; line-height: 1.5; }
+    .weather-card {
+      background: linear-gradient(135deg, #E8F4F8, #FFF5EE);
+      border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .weather-icon { font-size: 28px; width: 40px; text-align: center; }
+    .weather-info { flex: 1; }
+    .weather-date { font-weight: 600; font-size: 14px; }
+    .weather-condition { font-size: 12px; color: var(--text-light); }
+    .weather-temp { font-size: 18px; font-weight: 700; font-family: var(--font-display); color: var(--primary); }
+    .weather-advice { font-size: 12px; color: var(--accent); margin-top: 2px; }
+
+    /* ========== Collab Panel ========== */
+    .collab-section { margin-bottom: 16px; }
+    .collab-section h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .user-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;
+      margin: 0 4px 4px 0;
+    }
+    .collab-pin-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid #f5f5f5; font-size: 13px;
+    }
+    .name-input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+    .name-input-group input {
+      flex: 1; padding: 8px 12px; border-radius: var(--radius-sm);
+      border: 1.5px solid #e0e0e0; font-family: var(--font-body); font-size: 14px;
+      outline: none;
+    }
+    .name-input-group input:focus { border-color: var(--primary); }
+
+    /* ========== Toast ========== */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: #fff; padding: 10px 24px; border-radius: var(--radius-sm);
+      font-size: 14px; z-index: 9999; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      animation: toastIn 0.3s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ========== Sidebar Empty State ========== */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; line-height: 1.5; }
+
+    /* ========== Entrance Animation ========== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sidebar-content > div {
+      animation: fadeInUp 0.35s ease;
+    }
+
+    /* ========== Pin Button States ========== */
+    .attr-pin-btn.want { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .attr-pin-btn.done { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* ========== Responsive: <= 768px ========== */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 50vh;
+        border-right: none;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: var(--radius) var(--radius) 0 0;
+        transform: translateY(calc(100% - 44px));
+        transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+        box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.1);
+      }
+
+      .sidebar.open {
+        transform: translateY(0);
+      }
+
+      .sidebar-handle {
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: #ccc;
+        margin: 10px auto;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .sidebar-tabs {
+        padding-top: 0;
+      }
+
+      .sidebar-content {
+        padding-bottom: env(safe-area-inset-bottom, 16px);
+      }
+
+      .main {
+        position: relative;
+      }
+
+      .map-container {
+        height: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ======== Header ======== -->
+  <header class="header">
+    <div class="header-logo" aria-label="Logo">SG</div>
+    <div class="header-titles">
+      <span class="header-title">新加坡5天旅游计划</span>
+      <span class="header-subtitle">5-Day SG Trip</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-icon" onclick="sharePlan()" title="分享计划" aria-label="分享">🔗</button>
+    </div>
+  </header>
+
+  <!-- ======== Main ======== -->
+  <div class="main">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-handle" onclick="toggleSidebar()"></div>
+      <div class="sidebar-tabs" role="tablist">
+        <button class="tab active" data-tab="days" role="tab" aria-selected="true">行程</button>
+        <button class="tab" data-tab="all" role="tab" aria-selected="false">全部景点</button>
+        <button class="tab" data-tab="weather" role="tab" aria-selected="false">天气</button>
+        <button class="tab" data-tab="collab" role="tab" aria-selected="false">协作</button>
+      </div>
+      <div class="sidebar-content" id="sidebarContent"></div>
+    </aside>
+
+    <!-- Map -->
+    <div class="map-container">
+      <div id="map"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet 1.9.4 JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<script>
+/**
+ * Toggle the sidebar open/closed state (mobile bottom-sheet).
+ */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+/**
+ * Tab switching for the sidebar.
+ * @param {string} tabName - The data-tab value to activate.
+ */
+function switchTab(tabName) {
+  // Update tab button states
+  document.querySelectorAll('.sidebar-tabs .tab').forEach(function (btn) {
+    var isActive = btn.getAttribute('data-tab') === tabName;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+
+  // Dispatch a custom event so other modules can react
+  document.dispatchEvent(new CustomEvent('tabchange', { detail: { tab: tabName } }));
+}
+
+// --- Tab click handlers ---
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.sidebar-tabs .tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchTab(this.getAttribute('data-tab'));
+    });
+  });
+});
+
+var CATEGORY_CONFIG = {
+  landmark:    { emoji: '\u{1F3DB}\u{FE0F}', label: '\u{5730}\u{6807}', color: '#E29578' },
+  'theme-park': { emoji: '\u{1F3A2}', label: '\u{4E50}\u{56ED}', color: '#E63946' },
+  nature:     { emoji: '\u{1F33F}', label: '\u{81EA}\u{7136}', color: '#2A9D8F' },
+  culture:    { emoji: '\u{1F3FA}', label: '\u{6587}\u{5316}', color: '#9B5DE5' },
+  shopping:   { emoji: '\u{1F6CD}\u{FE0F}', label: '\u{8D2D}\u{7269}', color: '#F4A261' },
+  food:       { emoji: '\u{1F37D}\u{FE0F}', label: '\u{7F8E}\u{98DF}', color: '#E76F51' },
+  'night-view': { emoji: '\u{1F319}', label: '\u{591C}\u{666F}', color: '#457B9D' }
+};
+
+/**
+ * @type {Array<Object>}
+ * Attractions data — 20 real Singapore attractions across 5 days.
+ * Each entry: { id, name, nameEn, nameZh, lat, lng, category, description, tips, bestTime, duration, nearbyMRT, day, indoor, image }
+ */
+var ATTRACTIONS = [
+  {
+    id: 'merlion',
+    name: '\u{9C7C}\u{5C3E}\u{72EE}\u{516C}\u{56ED}',
+    nameEn: 'Merlion Park',
+    nameZh: '\u{9C7C}\u{5C3E}\u{72EE}\u{516C}\u{56ED}',
+    lat: 1.2868, lng: 103.8545,
+    category: 'landmark',
+    description: '\u{65B0}\u{52A0}\u{5761}\u{6700}\u{8457}\u{540D}\u{7684}\u{5730}\u{6807}\u{4E4B}\u{4E00}\u{FF0C}\u{534A}\u{9C7C}\u{534A}\u{72EE}\u{7684}\u{96D5}\u{50CF}\u{5C82}\u{7ACB}\u{5728}\u{6EE8}\u{6D77}\u{6E7E}\u{7554}\u{FF0C}\u{662F}\u{6E38}\u{5BA2}\u{5FC5}\u{5230}\u{7684}\u{6253}\u{5361}\u{70B9}\u{3002}',
+    tips: '\u{5EFA}\u{8BAE}\u{508D}\u{665A}\u{524D}\u{5F80}\u{FF0C}\u{53EF}\u{540C}\u{65F6}\u{6B23}\u{8D4F}\u{65E5}\u{843D}\u{548C}\u{6EE8}\u{6D77}\u{6E7E}\u{591C}\u{666F}\u{3002}',
+    bestTime: '\u{508D}\u{665A}',
+    duration: '0.5h',
+    nearbyMRT: 'Raffles Place EW14/NS26',
+    day: 1,
+    indoor: false,
+    image: '\u{1F3DB}\u{FE0F}'
+  },
+  {
+    id: 'gardens-bay',
+    name: '\u{6EE8}\u{6D77}\u{6E7E}\u{82B1}\u{56ED}',
+    nameEn: 'Gardens by the Bay',
+    nameZh: '\u{6EE8}\u{6D77}\u{6E7E}\u{82B1}\u{56ED}',
+    lat: 1.2817, lng: 103.8636,
+    category: 'nature',
+    description: '\u{62E5}\u{6709}\u{8D85}\u{683C}\u{6811}\u{6797}\u{548C}\u{4E91}\u{96FE}\u{68EE}\u{6797}\u{7684}\u{672A}\u{6765}\u{611F}\u{82B1}\u{56ED}\u{FF0C}\u{767D}\u{5929}\u{548C}\u{591C}\u{665A}\u{5404}\u{6709}\u{4E0D}\u{540C}\u{7684}\u{7F8E}\u{611F}\u{3002}',
+    tips: '\u{5343}\u{4E07}\u{522B}\u{9519}\u{8FC7}\u{665A}\u{4E0A}19:45\u{548C}20:45\u{7684}\u{58F0}\u{5149}\u{79C0}\u{3002}',
+    bestTime: '\u{4E0B}\u{5348}+\u{665A}\u{4E0A}',
+    duration: '2-3h',
+    nearbyMRT: 'Bayfront CE1/DT16',
+    day: 1,
+    indoor: false,
+    image: '\u{1F33F}'
+  },
+  {
+    id: '\u{91D1}\u{6C99}\u{9152}\u{5E97}',
+    name: '\u{6EE8}\u{6D77}\u{6E7E}\u{91D1}\u{6C99}\u{9152}\u{5E97}',
+    nameEn: 'Marina Bay Sands',
+    nameZh: '\u{6EE8}\u{6D77}\u{6E7E}\u{91D1}\u{6C99}\u{9152}\u{5E97}',
+    lat: 1.2834, lng: 103.8607,
+    category: 'landmark',
+    description: '\u{5E26}\u{6709}\u{65E0}\u{8FB9}\u{6CD1}\u{6C60}\u{7684}\u{9876}\u{7EA7}\u{7EFC}\u{5408}\u{5EA6}\u{5047}\u{6751}\u{FF0C}\u{5305}\u{62EC}\u{9152}\u{5E97}\u{3001}\u{8D2D}\u{7269}\u{4E2D}\u{5FC3}\u{3001}Casino\u{548C}\u{4F1A}\u{5C55}\u{4E2D}\u{5FC3}\u{3002}',
+    tips: '\u{4E0D}\u{4F4F}\u{9152}\u{5E97}\u{4E5F}\u{53EF}\u{4E57}\u{5750}\u{89C2}\u{5149}\u{7535}\u{68AF}\u{4E0A}\u{9876}\u{697C}\u{89C2}\u{666F}\u{3002}',
+    bestTime: '\u{665A}\u{4E0A}',
+    duration: '1-2h',
+    nearbyMRT: 'Bayfront CE1/DT16',
+    day: 1,
+    indoor: true,
+    image: '\u{1F3D0}'
+  },
+  {
+    id: 'singapore-flyer',
+    name: '\u{6469}\u{5929}\u{89C2}\u{666F}\u{8F6E}',
+    nameEn: 'Singapore Flyer',
+    nameZh: '\u{6469}\u{5929}\u{89C2}\u{666F}\u{8F6E}',
+    lat: 1.2893, lng: 103.8631,
+    category: 'landmark',
+    description: '\u{4E9A}\u{6D32}\u{6700}\u{5927}\u{7684}\u{6469}\u{5929}\u{8F6E}\u{4E4B}\u{4E00}\u{FF0C}\u{9AD8}\u{8FBE}165\u{7C73}\u{FF0C}\u{53EF}\u{4EE5}\u{6E05}\u{6670}\u{5730}\u{770B}\u{5230}\u{6574}\u{4E2A}\u{6EE8}\u{6D77}\u{6E7E}\u{548C}\u{65B0}\u{52A0}\u{5761}\u{5929}\u{9645}\u{7EBF}\u{3002}',
+    tips: '\u{5EFA}\u{8BAE}\u{508D}\u{665A}\u{627F}\u{5750}\u{FF0C}\u{53EF}\u{770B}\u{5230}\u{65E5}\u{843D}\u{4E0E}\u{591C}\u{666F}\u{7684}\u{53D8}\u{5316}\u{3002}',
+    bestTime: '\u{508D}\u{665A}',
+    duration: '1h',
+    nearbyMRT: 'Promenade CE1/DT15',
+    day: 1,
+    indoor: false,
+    image: '\u{1F3A1}'
+  },
+  {
+    id: 'esplanade',
+    name: '\u{6EE8}\u{6D77}\u{827A}\u{672F}\u{4E2D}\u{5FC3}',
+    nameEn: 'Esplanade - Theatres on the Bay',
+    nameZh: '\u{6EE8}\u{6D77}\u{827A}\u{672F}\u{4E2D}\u{5FC3}',
+    lat: 1.2899, lng: 103.8550,
+    category: 'landmark',
+    description: '\u{5916}\u{89C2}\u{5982}\u{7ACB}\u{4F53}\u{8A79}\u{679C}\u{7684}\u{6587}\u{5316}\u{827A}\u{672F}\u{4E2D}\u{5FC3}\u{FF0C}\u{7ECF}\u{5E38}\u{4E3E}\u{529E}\u{4E16}\u{754C}\u{7EA7}\u{7684}\u{6F14}\u{51FA}\u{548C}\u{5C55}\u{89C8}\u{3002}',
+    tips: '\u{5916}\u{90E8}\u{6563}\u{6B65}\u{9053}\u{662F}\u{62CD}\u{7167}\u{7684}\u{597D}\u{5730}\u{65B9}\u{FF0C}\u{53EF}\u{4EE5}\u{62CD}\u{5230}\u{6EE8}\u{6D77}\u{6E7E}\u{7F8E}\u{666F}\u{3002}',
+    bestTime: '\u{4EFB}\u{610F}\u{65F6}\u{95F4}',
+    duration: '1-2h',
+    nearbyMRT: 'Esplanade CC3',
+    day: 1,
+    indoor: true,
+    image: '\u{1F3AD}'
+  },
+  {
+    id: 'chinatown',
+    name: '\u{725B}\u{8F66}\u{6C34}',
+    nameEn: 'Chinatown',
+    nameZh: '\u{725B}\u{8F66}\u{6C34}',
+    lat: 1.2847, lng: 103.8438,
+    category: 'culture',
+    description: '\u{5BCC}\u{6709}\u{4E2D}\u{534E}\u{6587}\u{5316}\u{7684}\u{5386}\u{53F2}\u{8857}\u{533A}\u{FF0C}\u{6709}\u{5404}\u{79CD}\u{4F20}\u{7EDF}\u{5546}\u{94FA}\u{3001}\u{5FA1}\u{5B88}\u{7960}\u{548C}\u{7F8E}\u{98DF}\u{5C4F}\u{98CE}\u{3002}',
+    tips: '\u{534E}\u{4EBA}\u{65B0}\u{5E74}\u{671F}\u{95F4}\u{6700}\u{70ED}\u{95F9}\u{FF0C}\u{6709}\u{7CBE}\u{5F69}\u{7684}\u{5E86}\u{795D}\u{6D3B}\u{52A8}\u{3002}',
+    bestTime: '\u{4E0A}\u{5348}/\u{4E0B}\u{5348}',
+    duration: '1-2h',
+    nearbyMRT: 'Chinatown NE4/DT19',
+    day: 2,
+    indoor: false,
+    image: '\u{1F3FA}'
+  },
+  {
+    id: 'maxwell-food',
+    name: '\u{9EA6}\u{58EB}\u{5A01}\u{719F}\u{98DF}\u{4E2D}\u{5FC3}',
+    nameEn: 'Maxwell Food Centre',
+    nameZh: '\u{9EA6}\u{58EB}\u{5A01}\u{719F}\u{98DF}\u{4E2D}\u{5FC3}',
+    lat: 1.2799, lng: 103.8449,
+    category: 'food',
+    description: '\u{65B0}\u{52A0}\u{5761}\u{6700}\u{8457}\u{540D}\u{7684}\u{7ECF}\u{5178}\u{98DF}\u{9601}\u{FF0C}\u{6709}\u{5929}\u{5974}\u{7262}\u{8089}\u{9AA8}\u{8336}\u{548C}\u{539F}\u{5473}\u{548C}\u{5382}\u{7684}\u{9E21}\u{996E}\u{98DF}\u{3002}',
+    tips: '\u{4E2D}\u{5348}11-14\u{70B9}\u{5FC5}\u{987B}\u{6392}\u{961F}\u{FF0C}\u{5EFA}\u{8BAE}\u{9519}\u{5F00}\u{9AD8}\u{5CF0}\u{671F}\u{3002}',
+    bestTime: '\u{4E0A}\u{5348}/\u{4E0B}\u{5348}',
+    duration: '1h',
+    nearbyMRT: 'Telok Ayer DT18',
+    day: 2,
+    indoor: true,
+    image: '\u{1F37D}\u{FE0F}'
+  },
+  {
+    id: 'national-museum',
+    name: '\u{56FD}\u{5BB6}\u{535A}\u{7269}\u{9986}',
+    nameEn: 'National Museum of Singapore',
+    nameZh: '\u{56FD}\u{5BB6}\u{535A}\u{7269}\u{9986}',
+    lat: 1.2970, lng: 103.8486,
+    category: 'culture',
+    description: '\u{65B0}\u{52A0}\u{5761}\u{6700}\u{53E4}\u{8001}\u{7684}\u{535A}\u{7269}\u{9986}\u{FF0C}\u{5C55}\u{793A}\u{65B0}\u{52A0}\u{5761}\u{7684}\u{5386}\u{53F2}\u{548C}\u{6587}\u{5316}\u{3002}\u{5EFA}\u{7B51}\u{672C}\u{8EAB}\u{5C31}\u{662F}\u{4E00}\u{4EF6}\u{827A}\u{672F}\u{54C1}\u{3002}',
+    tips: '\u{6BCF}\u{5468}\u{56DB}18:00\u{540E}\u{514D}\u{8D39}\u{5165}\u{573A}\u{FF0C}\u{7279}\u{522B}\u{5C55}\u{4F8B}\u{5916}\u{3002}',
+    bestTime: '\u{4E0B}\u{5348}',
+    duration: '1.5-2h',
+    nearbyMRT: 'Dhoby Ghaut CC1/NS24/NE6',
+    day: 2,
+    indoor: true,
+    image: '\u{1F3DB}\u{FE0F}'
+  },
+  {
+    id: 'clarke-quay',
+    name: '\u{514B}\u{62C9}\u{7801}\u{5934}',
+    nameEn: 'Clarke Quay',
+    nameZh: '\u{514B}\u{62C9}\u{7801}\u{5934}',
+    lat: 1.2904, lng: 103.8463,
+    category: 'night-view',
+    description: '\u{6CB3}\u{7554}\u{6B65}\u{884C}\u{7684}\u{591C}\u{95F4}\u{5A31}\u{4E50}\u{533A}\u{FF0C}\u{6EE1}\u{662F}\u{9152}\u{5427}\u{3001}\u{9910}\u{5385}\u{548C}\u{591C}\u{751F}\u{6D3B}\u{573A}\u{6240}\u{3002}',
+    tips: '\u{665A}\u{4E0A}\u{7A7F}\u{6905}\u{8292}\u{6797}\u{6CB3}\u{4E58}\u{8239}\u{662F}\u{7ECF}\u{5178}\u{4F53}\u{9A8C}\u{3002}',
+    bestTime: '\u{665A}\u{4E0A}',
+    duration: '1-2h',
+    nearbyMRT: 'Clarke Quay NE5',
+    day: 2,
+    indoor: false,
+    image: '\u{1F319}'
+  },
+  {
+    id: 'fort-canning',
+    name: '\u{798F}\u{5EB7}\u{5B81}\u{516C}\u{56ED}',
+    nameEn: 'Fort Canning Park',
+    nameZh: '\u{798F}\u{5EB7}\u{5B81}\u{516C}\u{56ED}',
+    lat: 1.2938, lng: 103.8469,
+    category: 'nature',
+    description: '\u{4E00}\u{4E2A}\u{5145}\u{6EE1}\u{5386}\u{53F2}\u{7684}\u{516C}\u{56ED}\u{FF0C}\u{6709}\u{53E4}\u{8FF9}\u{3001}\u{82B1}\u{56ED}\u{548C}\u{5F53}\u{5730}\u{6587}\u{5316}\u{6D3B}\u{52A8}\u{FF0C}\u{662F}\u{95F9}\u{4E2D}\u{53D6}\u{9759}\u{7684}\u{597D}\u{53BB}\u{5904}\u{3002}',
+    tips: '\u{7F51}\u{7EA2}\u{6811}\u{6D1E}\u{62CD}\u{7167}\u{7279}\u{522B}\u{51FA}\u{7247}\u{FF0C}\u{65E9}\u{4E0A}\u{53BB}\u{4EBA}\u{5C11}\u{66F4}\u{597D}\u{62CD}\u{3002}',
+    bestTime: '\u{65E9}\u{4E0A}',
+    duration: '1-2h',
+    nearbyMRT: 'Dhoby Ghaut CC1/NS24/NE6',
+    day: 4,
+    indoor: false,
+    image: '\u{1F33F}'
+  },
+  {
+    id: 'universal',
+    name: '\u{73AF}\u{7403}\u{5F71}\u{57CE}',
+    nameEn: 'Universal Studios Singapore',
+    nameZh: '\u{73AF}\u{7403}\u{5F71}\u{57CE}',
+    lat: 1.2541, lng: 103.8238,
+    category: 'theme-park',
+    description: '\u{4E1C}\u{5357}\u{4E9A}\u{552F}\u{4E00}\u{7684}\u{73AF}\u{7403}\u{5F71}\u{57CE}\u{FF0C}\u{6709}7\u{4E2A}\u{4E3B}\u{9898}\u{533A}\u{FF0C}\u{5305}\u{62EC}\u{53D8}\u{5F62}\u{91D1}\u{521A}\u{3001}\u{53E4}\u{8499}\u{548C}\u{590F}\u{6C99}\u{7684}\u{4E16}\u{754C}\u{3002}',
+    tips: '\u{5EFA}\u{8BAE}\u{4E70}\u{8868}\u{8FDB}\u{95E8}\u{FF0C}\u{80FD}\u{7701}\u{6392}\u{961F}\u{65F6}\u{95F4}\u{3002}\u{65E9}\u{4E0A}10\u{70B9}\u{5F00}\u{95E8}\u{5C31}\u{53BB}\u{3002}',
+    bestTime: '\u{5168}\u{5929}',
+    duration: '5-8h',
+    nearbyMRT: 'HarbourFront NE1/CC29',
+    day: 3,
+    indoor: false,
+    image: '\u{1F3A2}'
+  },
+  {
+    id: 'sea-aquarium',
+    name: 'S.E.A.\u{6D77}\u{6D0B}\u{9986}',
+    nameEn: 'S.E.A. Aquarium',
+    nameZh: 'S.E.A.\u{6D77}\u{6D0B}\u{9986}',
+    lat: 1.2587, lng: 103.8201,
+    category: 'theme-park',
+    description: '\u{4E16}\u{754C}\u{4E00}\u{6D41}\u{7684}\u{6D77}\u{6D0B}\u{751F}\u{7269}\u{9986}\u{FF0C}\u{62E5}\u{6709}\u{8D85}\u{8FC7}1000\u{79CD}\u{6D77}\u{6D0B}\u{751F}\u{7269}\u{FF0C}\u{5305}\u{62EC}\u{5DE8}\u{5927}\u{7684}\u{6C34}\u{65CF}\u{7A97}\u{548C}\u{9CA8}\u{9C7C}\u{6C60}\u{3002}',
+    tips: '\u{914D}\u{5408}\u{73AF}\u{7403}\u{5F71}\u{57CE}\u{4E00}\u{8D77}\u{73A9}\u{66F4}\u{5F00}\u{5FC3}\u{FF0C}\u{5173}\u{6CE8}\u{5B98}\u{7F51}\u{67E5}\u{770B}\u{9964}\u{5582}\u{65F6}\u{95F4}\u{3002}',
+    bestTime: '\u{4E0A}\u{5348}',
+    duration: '2-3h',
+    nearbyMRT: 'HarbourFront NE1/CC29',
+    day: 3,
+    indoor: true,
+    image: '\u{1F41F}'
+  },
+  {
+    id: 'palawan-beach',
+    name: '\u{5DF4}\u{62C9}\u{6E7E}\u{6D77}\u{6EE9}',
+    nameEn: 'Palawan Beach',
+    nameZh: '\u{5DF4}\u{62C9}\u{6E7E}\u{6D77}\u{6EE9}',
+    lat: 1.2501, lng: 103.8184,
+    category: 'nature',
+    description: '\u{5728}\u{5723}\u{6DD8}\u{6C99}\u{5C9B}\u{7684}\u{6C99}\u{6EE9}\u{FF0C}\u{6709}\u{60AC}\u{6865}\u{8FDE}\u{63A5}\u{5230}\u{4E00}\u{4E2A}\u{5C0F}\u{5C9B}\u{FF0C}\u{80FD}\u{770B}\u{5230}\u{5357}\u{6D77}\u{7684}\u{666F}\u{8272}\u{3002}',
+    tips: '\u{5E26}\u{4E0A}\u{6E38}\u{6CF3}\u{88C5}\u{548C}\u{9632}\u{6652}\u{971C}\u{FF0C}\u{8FB9}\u{4E0A}\u{6709}\u{5546}\u{5E97}\u{53EF}\u{4EE5}\u{4E70}\u{996E}\u{6599}\u{3002}',
+    bestTime: '\u{4E0B}\u{5348}',
+    duration: '1-2h',
+    nearbyMRT: 'HarbourFront NE1/CC29',
+    day: 3,
+    indoor: false,
+    image: '\u{1F3D6}\u{FE0F}'
+  },
+  {
+    id: 'orchard',
+    name: '\u{4E4C}\u{8282}\u{8DEF}\u{8D2D}\u{7269}\u{5E26}',
+    nameEn: 'Orchard Road',
+    nameZh: '\u{4E4C}\u{8282}\u{8DEF}\u{8D2D}\u{7269}\u{5E26}',
+    lat: 1.3043, lng: 103.8316,
+    category: 'shopping',
+    description: '\u{65B0}\u{52A0}\u{5761}\u{6700}\u{7E41}\u{534E}\u{7684}\u{8D2D}\u{7269}\u{8857}\u{FF0C}\u{6C47}\u{805A}\u{5404}\u{5927}\u{5546}\u{573A}\u{3001}\u{65F6}\u{5C1A}\u{54C1}\u{724C}\u{548C}\u{9910}\u{5385}\u{3002}',
+    tips: '\u{5927}\u{5546}\u{573A}\u{901A}\u{5E38}\u{4ECE}\u{4E0A}\u{5348}10\u{70B9}\u{5F00}\u{5230}\u{665A}\u{4E0A}10\u{70B9}\u{FF0C}\u{5149}\u{5927}\u{4E3A}\u{5FA1}\u{8D39}\u{8FD8}\u{53EF}\u{514D}\u{8D39}\u{5BC4}\u{9001}\u{3002}',
+    bestTime: '\u{4E0B}\u{5348}/\u{665A}\u{4E0A}',
+    duration: '2-4h',
+    nearbyMRT: 'Orchard NS22',
+    day: 4,
+    indoor: true,
+    image: '\u{1F6CD}\u{FE0F}'
+  },
+  {
+    id: 'night-safari',
+    name: '\u{591C}\u{95F4}\u{52A8}\u{7269}\u{56ED}',
+    nameEn: 'Night Safari',
+    nameZh: '\u{591C}\u{95F4}\u{52A8}\u{7269}\u{56ED}',
+    lat: 1.4025, lng: 103.7890,
+    category: 'nature',
+    description: '\u{5168}\u{7403}\u{9996}\u{521B}\u{7684}\u{591C}\u{95F4}\u{52A8}\u{7269}\u{56ED}\u{FF0C}\u{53EF}\u{4E58}\u{5750}\u{5C0F}\u{706B}\u{8F66}\u{89C2}\u{770B}\u{591C}\u{884C}\u{6027}\u{52A8}\u{7269}\u{5728}\u{81EA}\u{7136}\u{73AF}\u{5883}\u{4E2D}\u{6D3B}\u{52A8}\u{3002}',
+    tips: '\u{665A}\u{4E0A}19:15\u{5F00}\u{95E8}\u{FF0C}\u{5EFA}\u{8BAE}\u{9884}\u{5148}\u{7EBF}\u{4E0A}\u{8D2D}\u{7968}\u{3002}\u{5E26}\u{4E0A}\u{9632}\u{866B}\u{6C34}\u{3002}',
+    bestTime: '\u{665A}\u{4E0A}',
+    duration: '3-4h',
+    nearbyMRT: '\u{FF08}\u{9700}\u{4E58}\u{5750}\u{516C}\u{4EA4}\u{4ECE}\u{FF09}Khatib NS14',
+    day: 4,
+    indoor: false,
+    image: '\u{1F98E}'
+  },
+  {
+    id: 'little-india',
+    name: '\u{5C0F}\u{5370}\u{5EA6}',
+    nameEn: 'Little India',
+    nameZh: '\u{5C0F}\u{5370}\u{5EA6}',
+    lat: 1.3064, lng: 103.8490,
+    category: 'culture',
+    description: '\u{8272}\u{5F69}\u{9C9C}\u{8273}\u{7684}\u{5370}\u{5EA6}\u{6587}\u{5316}\u{533A}\u{FF0C}\u{6EE1}\u{662F}\u{5370}\u{5EA6}\u{5546}\u{94FA}\u{3001}\u{5E99}\u{5B87}\u{3001}\u{7F8E}\u{98DF}\u{548C}\u{9999}\u{6599}\u{5E97}\u{3002}',
+    tips: '\u{5468}\u{672B}\u{66F4}\u{70ED}\u{95F9}\u{FF0C}\u{5EFA}\u{8BAE}\u{53BB}\u{5C14}\u{6F14}\u{5409}\u{96F6}\u{62C9}\u{66FC}\u{5C14}\u{5E99}\u{5B87}\u{53C2}\u{89C2}\u{3002}',
+    bestTime: '\u{4E0A}\u{5348}/\u{4E0B}\u{5348}',
+    duration: '1-2h',
+    nearbyMRT: 'Little India NE7/DT12',
+    day: 5,
+    indoor: false,
+    image: '\u{1F3EE}'
+  },
+  {
+    id: 'kampong-glam',
+    name: '甘榜格南',
+    nameEn: 'Kampong Glam',
+    nameZh: '甘榜格南',
+    lat: 1.3017, lng: 103.8590,
+    category: 'culture',
+    description: '马来文化区，有蓝色的苏丹回教堂和传统商店。',
+    tips: '苏丹回教堂可免费入内参观，请穿着得体。',
+    bestTime: '下午',
+    duration: '1-2h',
+    nearbyMRT: 'Bugis EW12/DT14',
+    day: 5,
+    indoor: false,
+    image: '\u{1F3FA}'
+  },
+  {
+    id: 'haji-lane',
+    name: '哈芝巷',
+    nameEn: 'Haji Lane',
+    nameZh: '哈芝巷',
+    lat: 1.3002, lng: 103.8585,
+    category: 'culture',
+    description: '狭窄而充满艺术气息的小巷，有各种独立精品店和特色咖啡馆。',
+    tips: '整条巷子都是拍照的好地方，傍晚光线更美。',
+    bestTime: '下午',
+    duration: '1h',
+    nearbyMRT: 'Bugis EW12/DT14',
+    day: 5,
+    indoor: false,
+    image: '\u{1F3F0}'
+  },
+  {
+    id: 'jewel',
+    name: '星耀樟宜',
+    nameEn: 'Jewel Changi Airport',
+    nameZh: '星耀樟宜',
+    lat: 1.3610, lng: 103.9895,
+    category: 'shopping',
+    description: '樟宜机场的综合体，有世界最高的室内瀑布和众多商店。',
+    tips: '离境前最后一站，可提前办理值机和行李托运，轻松逛街。',
+    bestTime: '任意时间',
+    duration: '1-3h',
+    nearbyMRT: 'Changi Airport CG1/DT35',
+    day: 5,
+    indoor: true,
+    image: '\u{1F4A0}'
+  },
+  {
+    id: 'east-coast',
+    name: '东海岸公园',
+    nameEn: 'East Coast Park',
+    nameZh: '东海岸公园',
+    lat: 1.3050, lng: 103.9150,
+    category: 'nature',
+    description: '新加坡最大的海滨公园，有长达15公里的沙滩，适合骑行和户外烧烤。',
+    tips: '可以租自行车或滑轮，海边餐厅的海鲜也是不错的选择。',
+    bestTime: '清晨/傍晚',
+    duration: '2-3h',
+    nearbyMRT: 'Bedok EW5',
+    day: 1,
+    indoor: false,
+    image: '\u{1F3D6}\u{FE0F}'
+  }
+];
+
+/**
+ * @type {Object}
+ * MRT lines as GeoJSON FeatureCollection.
+ * Each feature is a LineString with approximate route coordinates.
+ */
+var MRT_DATA = {
+  type: 'FeatureCollection',
+  features: [
+    // ========== North-South Line (Red) ==========
+    {
+      type: 'Feature',
+      properties: { name: '南北线', nameEn: 'North-South Line', line: 'NS', color: '#D42E1B' },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [103.7424, 1.3330], // Jurong East
+          [103.7494, 1.3491], // Bukit Batok
+          [103.7446, 1.3856], // Choa Chu Kang
+          [103.7743, 1.4283], // Marsiling
+          [103.7670, 1.4380], // Woodlands
+          [103.7818, 1.4420], // Admiralty
+          [103.8201, 1.4484], // Sembawang
+          [103.8350, 1.4294], // Yishun
+          [103.8342, 1.4168], // Khatib
+          [103.8450, 1.3830], // Yio Chu Kang
+          [103.8495, 1.3704], // Ang Mo Kio
+          [103.8485, 1.3510], // Bishan
+          [103.8477, 1.3327], // Toa Payoh
+          [103.8438, 1.3202], // Novena
+          [103.8383, 1.3130], // Newton
+          [103.8318, 1.3043], // Orchard
+          [103.8387, 1.3004], // Somerset
+          [103.8463, 1.2993], // Dhoby Ghaut
+          [103.8524, 1.2930], // City Hall
+          [103.8514, 1.2841], // Raffles Place
+          [103.8552, 1.2759], // Marina Bay
+          [103.8635, 1.2716]  // Marina South Pier
+        ]
+      }
+    },
+    // ========== East-West Line (Green) ==========
+    {
+      type: 'Feature',
+      properties: { name: '东西线', nameEn: 'East-West Line', line: 'EW', color: '#009645' },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [103.6369, 1.3399], // Tuas Link
+          [103.6588, 1.3308], // Gul Circle
+          [103.6783, 1.3278], // Joo Koon
+          [103.6970, 1.3375], // Pioneer
+          [103.7061, 1.3403], // Boon Lay
+          [103.7206, 1.3444], // Lakeside
+          [103.7328, 1.3428], // Chinese Garden
+          [103.7424, 1.3330], // Jurong East
+          [103.7620, 1.3120], // Clementi
+          [103.7935, 1.3074], // Buona Vista
+          [103.8390, 1.2810], // Outram Park
+          [103.8455, 1.2763], // Tanjong Pagar
+          [103.8514, 1.2841], // Raffles Place
+          [103.8524, 1.2930], // City Hall
+          [103.8562, 1.3005], // Bugis
+          [103.8626, 1.3075], // Lavender
+          [103.8713, 1.3120], // Kallang
+          [103.8822, 1.3159], // Aljunied
+          [103.8925, 1.3185], // Paya Lebar
+          [103.9123, 1.3239], // Kembangan
+          [103.9270, 1.3246], // Bedok
+          [103.9460, 1.3275], // Tanah Merah
+          [103.9532, 1.3426], // Simei
+          [103.9452, 1.3528], // Tampines
+          [103.9493, 1.3722]  // Pasir Ris
+        ]
+      }
+    },
+    // Changi Airport branch
+    {
+      type: 'Feature',
+      properties: { name: '东西线（樟宜支线）', nameEn: 'EW Changi Branch', line: 'EW', color: '#009645' },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [103.9460, 1.3275], // Tanah Merah
+          [103.9629, 1.3352], // Expo
+          [103.9888, 1.3611]  // Changi Airport
+        ]
+      }
+    },
+    // ========== Circle Line (Yellow) ==========
+    {
+      type: 'Feature',
+      properties: { name: '环线', nameEn: 'Circle Line', line: 'CC', color: '#FF9E00' },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [103.8232, 1.2658], // HarbourFront
+          [103.8101, 1.2712], // Telok Blangah
+          [103.8028, 1.2724], // Labrador Park
+          [103.7891, 1.2762], // Pasir Panjang
+          [103.7817, 1.2828], // Haw Par Villa
+          [103.7844, 1.2932], // Kent Ridge
+          [103.7935, 1.3074], // Buona Vista
+          [103.7959, 1.3113], // Holland Village
+          [103.8158, 1.3141], // Botanic Gardens
+          [103.8396, 1.3373], // Caldecott
+          [103.8485, 1.3510], // Bishan
+          [103.8734, 1.3549], // Serangoon
+          [103.8925, 1.3185], // Paya Lebar
+          [103.8884, 1.3078], // Dakota
+          [103.8829, 1.3067], // Mountbatten
+          [103.8753, 1.3030], // Stadium
+          [103.8616, 1.2957], // Promenade
+          [103.8571, 1.2919], // Esplanade
+          [103.8552, 1.2759]  // Marina Bay
+        ]
+      }
+    },
+    // ========== North-East Line (Purple) ==========
+    {
+      type: 'Feature',
+      properties: { name: '东北线', nameEn: 'North-East Line', line: 'NE', color: '#8F00A0' },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [103.8232, 1.2658], // HarbourFront
+          [103.8390, 1.2810], // Outram Park
+          [103.8463, 1.2993], // Dhoby Ghaut
+          [103.8496, 1.3065], // Little India
+          [103.8566, 1.3192], // Farrer Park
+          [103.8566, 1.3261], // Boon Keng
+          [103.8588, 1.3327], // Potong Pasir
+          [103.8662, 1.3392], // Woodleigh
+          [103.8722, 1.3483], // Serangoon
+          [103.8769, 1.3549], // Kovan
+          [103.8847, 1.3605], // Hougang
+          [103.8944, 1.3776], // Buangkok
+          [103.8944, 1.3928], // Sengkang
+          [103.8936, 1.4026], // Punggol
+          [103.8981, 1.4053]  // Punggol Coast
+        ]
+      }
+    },
+    // ========== Downtown Line (Blue) ==========
+    {
+      type: 'Feature',
+      properties: { name: '滨海市区线', nameEn: 'Downtown Line', line: 'DT', color: '#0057B8' },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [103.7624, 1.3775], // Bukit Panjang
+          [103.7724, 1.3651], // Cashew
+          [103.7659, 1.3603], // Hillview
+          [103.7687, 1.3465], // Beauty World
+          [103.7768, 1.3399], // King Albert Park
+          [103.7867, 1.3325], // Sixth Avenue
+          [103.7973, 1.3264], // Tan Kah Kee
+          [103.8158, 1.3141], // Botanic Gardens
+          [103.8252, 1.3116], // Stevens
+          [103.8383, 1.3130], // Newton
+          [103.8490, 1.3064], // Little India
+          [103.8525, 1.3035], // Rochor
+          [103.8562, 1.3005], // Bugis
+          [103.8616, 1.2957], // Promenade
+          [103.8601, 1.2838], // Bayfront
+          [103.8557, 1.2795], // Downtown
+          [103.8480, 1.2823], // Telok Ayer
+          [103.8446, 1.2840], // Chinatown
+          [103.8473, 1.2932], // Fort Canning
+          [103.8503, 1.2985], // Bencoolen
+          [103.8553, 1.3056], // Jalan Besar
+          [103.8601, 1.3190], // Bendemeer
+          [103.8674, 1.3247], // Geylang Bahru
+          [103.8770, 1.3307], // Mattar
+          [103.8918, 1.3425], // MacPherson
+          [103.8986, 1.3395], // Ubi
+          [103.9161, 1.3386], // Kaki Bukit
+          [103.9300, 1.3362], // Bedok North
+          [103.9335, 1.3402], // Bedok Reservoir
+          [103.9433, 1.3463], // Tampines West
+          [103.9452, 1.3528], // Tampines
+          [103.9522, 1.3568], // Tampines East
+          [103.9606, 1.3529], // Upper Changi
+          [103.9629, 1.3352]  // Expo
+        ]
+      }
+    },
+    // ========== Thomson-East Coast Line (Brown) ==========
+    {
+      type: 'Feature',
+      properties: { name: '汤申-东海岸线', nameEn: 'Thomson-East Coast Line', line: 'TE', color: '#9D5B25' },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [103.7705, 1.4475], // Woodlands North
+          [103.7670, 1.4380], // Woodlands
+          [103.7737, 1.4310], // Woodlands South
+          [103.7872, 1.4183], // Springleaf
+          [103.7952, 1.4065], // Lentor
+          [103.8058, 1.3963], // Mayflower
+          [103.8233, 1.3871], // Bright Hill
+          [103.8347, 1.3757], // Upper Thomson
+          [103.8396, 1.3373], // Caldecott
+          [103.8535, 1.2885], // Gardens by the Bay
+          [103.8552, 1.2759]  // Marina Bay
+        ]
+      }
+    }
+  ]
+};
+
+/**
+ * Key MRT stations for display on the map.
+ */
+var MRT_STATIONS = [
+  // Major interchanges
+  { name: 'Jurong East', latlng: [1.3330, 103.7424], lines: ['NS','EW'] },
+  { name: 'Raffles Place', latlng: [1.2841, 103.8514], lines: ['NS','EW'] },
+  { name: 'City Hall', latlng: [1.2930, 103.8524], lines: ['NS','EW'] },
+  { name: 'Dhoby Ghaut', latlng: [1.2993, 103.8463], lines: ['NS','NE','CC'] },
+  { name: 'Bugis', latlng: [1.3005, 103.8562], lines: ['EW','DT'] },
+  { name: 'Little India', latlng: [1.3064, 103.8490], lines: ['NE','DT'] },
+  { name: 'Serangoon', latlng: [1.3549, 103.8734], lines: ['NE','CC'] },
+  { name: 'Bishan', latlng: [1.3510, 103.8485], lines: ['NS','CC'] },
+  { name: 'Buona Vista', latlng: [1.3074, 103.7935], lines: ['EW','CC'] },
+  { name: 'Botanic Gardens', latlng: [1.3141, 103.8158], lines: ['CC','DT'] },
+  { name: 'Marina Bay', latlng: [1.2759, 103.8552], lines: ['NS','CC','TE'] },
+  { name: 'Promenade', latlng: [1.2957, 103.8616], lines: ['CC','DT'] },
+  { name: 'Outram Park', latlng: [1.2810, 103.8390], lines: ['EW','NE'] },
+  { name: 'Paya Lebar', latlng: [1.3185, 103.8925], lines: ['EW','CC'] },
+  { name: 'HarbourFront', latlng: [1.2658, 103.8232], lines: ['NE','CC'] },
+  { name: 'Caldecott', latlng: [1.3373, 103.8396], lines: ['CC','TE'] },
+  { name: 'Expo', latlng: [1.3352, 103.9629], lines: ['DT','EW'] },
+  { name: 'Tampines', latlng: [1.3528, 103.9452], lines: ['EW','DT'] },
+  { name: 'Newton', latlng: [1.3130, 103.8383], lines: ['NS','DT'] },
+  { name: 'Woodlands', latlng: [1.4380, 103.7670], lines: ['NS','TE'] },
+  // Other notable stations
+  { name: 'Orchard', latlng: [1.3043, 103.8318], lines: ['NS'] },
+  { name: 'Somerset', latlng: [1.3004, 103.8387], lines: ['NS'] },
+  { name: 'Chinatown', latlng: [1.2840, 103.8446], lines: ['DT'] },
+  { name: 'Bayfront', latlng: [1.2838, 103.8601], lines: ['DT'] },
+  { name: 'Changi Airport', latlng: [1.3611, 103.9888], lines: ['EW'] },
+  { name: 'Ang Mo Kio', latlng: [1.3704, 103.8495], lines: ['NS'] },
+  { name: 'Toa Payoh', latlng: [1.3327, 103.8477], lines: ['NS'] }
+];
+
+/**
+ * @type {Array<Object>}
+ * Custom map pins placed by the user.
+ * Each entry: { id, lat, lng, label, color, note }
+ */
+var pins = [];
+
+/**
+ * Create a colored circular marker icon for a given category.
+ * @param {string} category - The attraction category key.
+ * @param {boolean} isPinned - Whether this marker is "pinned" (highlighted).
+ * @returns {L.DivIcon}
+ */
+function createMarkerIcon(category, isPinned) {
+  var c = CATEGORY_CONFIG[category] || CATEGORY_CONFIG.landmark;
+  var size = isPinned ? 38 : 32;
+  var border = isPinned ? '3px solid #FFD700' : '2px solid #fff';
+  return L.divIcon({
+    className: '',
+    html: '<div style="width:' + size + 'px;height:' + size + 'px;background:' + c.color + ';border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:' + (isPinned ? 16 : 14) + 'px;border:' + border + ';box-shadow:0 2px 8px rgba(0,0,0,0.25);transition:transform 0.2s;cursor:pointer;">' + c.emoji + '</div>',
+    iconSize: [size, size],
+    iconAnchor: [size/2, size/2],
+    popupAnchor: [0, -size/2]
+  });
+}
+
+/**
+ * Build HTML for an attraction's map popup.
+ * @param {Object} a - An attraction object.
+ * @returns {string} HTML string.
+ */
+function attractionPopup(a) {
+  var indoorText = a.indoor ? '\u{1F3E0} \u{5BA4}\u{5185} \u{B7} \u{96E8}\u{5929}\u{53CB}\u{597D}' : '\u{1F3E4} \u{6237}\u{5916}';
+  var cat = CATEGORY_CONFIG[a.category] || CATEGORY_CONFIG.landmark;
+  var badgeStyle = 'display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;background:' + cat.color + '20;color:' + cat.color + ';font-weight:600;';
+  return '<div class="popup-content">' +
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">' +
+      '<span style="font-size:28px;width:40px;text-align:center;">' + a.image + '</span>' +
+      '<div><div style="font-weight:700;font-size:15px;">' + a.name + '</div><div style="font-size:12px;color:#999;">' + a.nameEn + '</div></div>' +
+    '</div>' +
+    '<p style="font-size:13px;color:#555;line-height:1.5;margin-bottom:10px;">' + a.description + '</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:#666;">' +
+      '<span>⏱ ' + a.duration + '</span>' +
+      '<span>\u{1F687} ' + a.nearbyMRT + '</span>' +
+      '<span>' + indoorText + '</span>' +
+    '</div>' +
+    '<div style="background:#FFF8F0;padding:8px 10px;border-radius:6px;font-size:12px;color:#8B6F4E;margin-bottom:10px;">\u{1F4A1} ' + a.tips + '</div>' +
+    '<div style="margin-bottom:10px;"><span style="' + badgeStyle + '">' + cat.emoji + ' ' + cat.label + '</span></div>' +
+    '<div style="display:flex;gap:8px;">' +
+      '<button class="btn btn-sm btn-primary" onclick="pinAttraction(\'' + a.id + '\',\'want\')">\u{1F3AF} \u{6211}\u{60F3}\u{53BB}</button>' +
+      '<button class="btn btn-sm btn-outline" onclick="pinAttraction(\'' + a.id + '\',\'done\')">✓ \u{53BB}\u{8FC7}\u{4E86}</button>' +
+    '</div></div>';
+}
+
+/**
+ * Render MRT lines and stations on the map.
+ */
+function renderMRT() {
+  // Render lines
+  MRT_DATA.features.forEach(function(f) {
+    L.geoJSON(f, {
+      style: {
+        color: f.properties.color,
+        weight: 3.5,
+        opacity: 0.65
+      }
+    }).addTo(window.__map);
+  });
+
+  // Render station markers
+  MRT_STATIONS.forEach(function(s) {
+    L.circleMarker(s.latlng, {
+      radius: 4,
+      fillColor: '#fff',
+      color: '#333',
+      weight: 1.5,
+      fillOpacity: 1
+    })
+    .bindTooltip(s.name, { direction: 'top', offset: [0, -4] })
+    .addTo(window.__map);
+  });
+}
+
+/**
+ * Initialize the Leaflet map centered on Singapore.
+ */
+function initMap() {
+  var map = L.map('map', {
+    center: [1.3521, 103.8198],  // Singapore centroid
+    zoom: 12,
+    zoomControl: true,
+    attributionControl: true
+  });
+
+  // Base tile layer — Google Maps tiles (widely accessible in China)
+  L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    attribution: '&copy; <a href="https://www.google.com/maps">Google</a>',
+    maxZoom: 20
+  }).addTo(map);
+
+  // Expose map globally for other modules
+  window.__map = map;
+
+  // Create markers for all attractions
+  window.__markers = {};
+  ATTRACTIONS.forEach(function(a) {
+    var marker = L.marker([a.lat, a.lng], { icon: createMarkerIcon(a.category, false) })
+      .addTo(window.__map);
+    marker.bindPopup(attractionPopup(a));
+    window.__markers[a.id] = marker;
+  });
+
+  // Render MRT lines and stations
+  renderMRT();
+
+  // Map legend
+  var legend = L.control({ position: 'bottomright' });
+  legend.onAdd = function() {
+    var div = L.DomUtil.create('div', 'map-legend');
+    var items = '';
+    for (var key in CATEGORY_CONFIG) {
+      if (CATEGORY_CONFIG.hasOwnProperty(key)) {
+        var c = CATEGORY_CONFIG[key];
+        items += '<div class="legend-item"><span>' + c.emoji + '</span> ' + c.label + '</div>';
+      }
+    }
+    div.innerHTML = '<div class="legend-title">图例</div>' + items +
+      '<hr><div class="legend-item"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFD700;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,0.3)"></span> 已标注</div>';
+    return div;
+  };
+  legend.addTo(window.__map);
+
+  // Adjust map on sidebar toggle (mobile)
+  var sidebarEl = document.getElementById('sidebar');
+  if (sidebarEl) {
+    var observer = new MutationObserver(function () {
+      setTimeout(function () { map.invalidateSize(); }, 350);
+    });
+    observer.observe(sidebarEl, { attributes: true, attributeFilter: ['class'] });
+  }
+}
+
+/**
+ * Day itinerary configuration.
+ */
+var DAYS = [
+  { day: 1, title: '滨海湾经典', emoji: '🏙️', desc: '标志性天际线与滨海湾地标' },
+  { day: 2, title: '文化探索', emoji: '🏺', desc: '多元文化与历史街区的深度体验' },
+  { day: 3, title: '圣淘沙狂欢', emoji: '🎢', desc: '主题乐园与海滩休闲日' },
+  { day: 4, title: '自然 & 购物', emoji: '🌿', desc: '城市绿洲与购物天堂' },
+  { day: 5, title: '彩色街区', emoji: '🎨', desc: '色彩斑斓的多元文化街区巡礼' }
+];
+
+/**
+ * Build a single attraction card HTML.
+ */
+function attractionCardHtml(a) {
+  var cat = CATEGORY_CONFIG[a.category] || CATEGORY_CONFIG.landmark;
+  var pinStatus = getMyPinStatus(a.id);
+  var pinBtnClass = 'attr-pin-btn' + (pinStatus ? ' ' + pinStatus : '');
+  var indoorTag = a.indoor
+    ? '<span class="attr-tag attr-tag-indoor">🏠 室内</span>'
+    : '<span class="attr-tag attr-tag-outdoor">🌤 户外</span>';
+  return '<div class="attr-card" onclick="flyToAttraction(\'' + a.id + '\')">' +
+    '<div class="attr-card-icon" style="background:' + cat.color + '20;">' + a.image + '</div>' +
+    '<div class="attr-card-body">' +
+      '<div class="attr-card-title">' + a.name + ' <span style="font-weight:400;color:#999;font-size:12px;">' + a.nameEn + '</span></div>' +
+      '<div class="attr-card-meta">⏱ ' + a.duration + ' · 🚇 ' + a.nearbyMRT + '</div>' +
+      '<div class="attr-card-tags">' +
+        '<span class="attr-tag" style="background:' + cat.color + '20;color:' + cat.color + ';">' + cat.emoji + ' ' + cat.label + '</span>' +
+        indoorTag +
+      '</div>' +
+    '</div>' +
+    '<div class="attr-card-actions">' +
+      '<button class="' + pinBtnClass + '" onclick="event.stopPropagation();pinAttraction(\'' + a.id + '\',\'want\')" title="想去">🎯</button>' +
+      '<button class="' + pinBtnClass + '" onclick="event.stopPropagation();pinAttraction(\'' + a.id + '\',\'done\')" title="去过">✓</button>' +
+    '</div></div>';
+}
+
+/**
+ * Fly map to an attraction and open its popup.
+ */
+function flyToAttraction(id) {
+  var a = ATTRACTIONS.find(function(x) { return x.id === id; });
+  if (!a) return;
+  window.__map.setView([a.lat, a.lng], 15, { animate: true });
+  var marker = window.__markers[id];
+  if (marker) marker.openPopup();
+  // On mobile, close sidebar
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+/**
+ * Render the 5-day itinerary view.
+ */
+function renderDaysTab() {
+  var html = '<div class="day-selector" id="daySelector">';
+  DAYS.forEach(function(d) {
+    html += '<button class="day-btn' + (d.day === 1 ? ' active' : '') + '" onclick="switchDay(' + d.day + ')" data-day="' + d.day + '">' +
+      '<span class="day-num">' + d.emoji + '</span>' +
+      '<span class="day-label">Day ' + d.day + '</span></button>';
+  });
+  html += '</div><div id="dayContent">';
+  html += renderDayAttractions(1);
+  html += '</div>';
+  document.getElementById('sidebarContent').innerHTML = html;
+}
+
+/**
+ * Switch the displayed day in the itinerary.
+ */
+function switchDay(dayNum) {
+  document.querySelectorAll('.day-btn').forEach(function(b) {
+    b.classList.toggle('active', parseInt(b.dataset.day) === dayNum);
+  });
+  document.getElementById('dayContent').innerHTML = renderDayAttractions(dayNum);
+}
+
+/**
+ * Render attractions for a specific day.
+ */
+function renderDayAttractions(dayNum) {
+  var day = DAYS[dayNum - 1];
+  var list = ATTRACTIONS.filter(function(a) { return a.day === dayNum; });
+  if (list.length === 0) {
+    return '<div class="empty-state"><div class="empty-icon">🗺️</div><p>这一天还没有安排景点</p></div>';
+  }
+  var html = '<div style="margin-bottom:12px;">' +
+    '<h2 style="font-family:var(--font-display);font-size:16px;font-weight:700;">Day ' + dayNum + '：' + day.title + '</h2>' +
+    '<p style="font-size:13px;color:var(--text-light);">' + day.desc + '</p></div>';
+  html += '<div style="margin-bottom:12px;padding:10px 14px;background:#FFF8F0;border-radius:8px;font-size:12px;color:#8B6F4E;">' +
+    '🌧 <strong>天气提醒：</strong>新加坡6月为雨季，每日午后高概率有雷阵雨（25-30°C），建议上午安排户外活动，自备雨伞。</div>';
+  list.forEach(function(a) { html += attractionCardHtml(a); });
+  return html;
+}
+
+var currentFilter = 'all';
+var currentSearch = '';
+
+/**
+ * Render all attractions with search and category filter.
+ */
+function renderAllTab() {
+  var html = '<input class="search-box" id="searchInput" type="text" placeholder="🔍 搜索景点..." oninput="onSearch(this.value)">';
+  html += '<div class="filter-group" id="filterGroup">';
+  html += '<button class="filter-chip active" data-cat="all" onclick="filterCategory(\'all\')">全部</button>';
+  for (var key in CATEGORY_CONFIG) {
+    if (CATEGORY_CONFIG.hasOwnProperty(key)) {
+      html += '<button class="filter-chip" data-cat="' + key + '" onclick="filterCategory(\'' + key + '\')">' + CATEGORY_CONFIG[key].emoji + ' ' + CATEGORY_CONFIG[key].label + '</button>';
+    }
+  }
+  html += '</div><div id="allList">';
+  html += renderFilteredList();
+  html += '</div>';
+  document.getElementById('sidebarContent').innerHTML = html;
+}
+
+function onSearch(val) { currentSearch = val; document.getElementById('allList').innerHTML = renderFilteredList(); }
+function filterCategory(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.toggle('active', c.dataset.cat === cat); });
+  document.getElementById('allList').innerHTML = renderFilteredList();
+}
+
+function renderFilteredList() {
+  var list = ATTRACTIONS;
+  if (currentFilter !== 'all') list = list.filter(function(a) { return a.category === currentFilter; });
+  if (currentSearch) list = list.filter(function(a) {
+    return a.name.indexOf(currentSearch) >= 0 || a.nameEn.toLowerCase().indexOf(currentSearch.toLowerCase()) >= 0;
+  });
+  if (list.length === 0) return '<div class="empty-state"><div class="empty-icon">🔍</div><p>没有找到匹配的景点</p></div>';
+  var html = '<div style="font-size:12px;color:var(--text-light);margin-bottom:8px;">共 ' + list.length + ' 个景点</div>';
+  list.forEach(function(a) { html += attractionCardHtml(a); });
+  return html;
+}
+
+var WEATHER = [
+  { date: '6月9日', day: '周二', icon: '🌧', temp: '25-30°C', condition: '中雨转小雨', advice: '带伞，建议安排室内活动' },
+  { date: '6月10日', day: '周三', icon: '🌦', temp: '25-28°C', condition: '小雨转中雨', advice: '带伞，上午适合户外' },
+  { date: '6月11日', day: '周四', icon: '🌦', temp: '24-28°C', condition: '小雨转阴', advice: '带伞，全天有雨概率高' },
+  { date: '6月12日', day: '周五', icon: '🌧', temp: '23-29°C', condition: '中雨转阴', advice: '注意雷阵雨，带伞' },
+  { date: '6月13日', day: '周六', icon: '☁️', temp: '23-30°C', condition: '多云转小雨', advice: '偶尔阵雨，适宜出行' },
+  { date: '6月14日', day: '周日', icon: '🌦', temp: '25-30°C', condition: '小雨转中雨', advice: '带伞，建议室内活动' }
+];
+
+function renderWeatherTab() {
+  var html = '<div class="weather-summary">' +
+    '<h3>☀️ 新加坡本周天气</h3>' +
+    '<p>6月为西南季风期，每日午后高概率有雷阵雨。<br>建议：上午安排户外活动，下午安排室内景点，随身携带雨伞。</p></div>';
+  WEATHER.forEach(function(w) {
+    html += '<div class="weather-card">' +
+      '<div class="weather-icon">' + w.icon + '</div>' +
+      '<div class="weather-info"><div class="weather-date">' + w.date + ' ' + w.day + '</div>' +
+      '<div class="weather-condition">' + w.condition + '</div></div>' +
+      '<div class="weather-temp">' + w.temp + '</div></div>';
+  });
+  // Advice section
+  html += '<div style="margin-top:12px;padding:12px;background:#F0F9FF;border-radius:8px;font-size:13px;color:#2C6B8A;line-height:1.6;">' +
+    '<strong>🌂 出行建议</strong><br>' +
+    '• 每日携带雨伞，建议穿凉鞋或防水鞋<br>' +
+    '• 上午 9-12 点是户外活动黄金时间<br>' +
+    '• 下午 2-5 点高概率降雨，安排室内景点<br>' +
+    '• 室内景点推荐：滨海湾花园(花穹)、国家博物馆、S.E.A.海洋馆、星耀樟宜、乌节路商场<br>' +
+    '• 温度 23-30°C，建议穿着轻薄透气的衣物</div>';
+  document.getElementById('sidebarContent').innerHTML = html;
+}
+
+function getMyPinStatus(attractionId) {
+  if (typeof pins === 'undefined' || !pins) return null;
+  var p = pins.find(function(p) { return p.attractionId === attractionId && p.userId === getUserId(); });
+  return p ? p.status : null;
+}
+
+/**
+ * User identity management.
+ */
+var userRegistry = {};
+
+function getUserId() {
+  var uid = localStorage.getItem('sg_travel_user_id');
+  if (!uid) { uid = 'u_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('sg_travel_user_id', uid); }
+  return uid;
+}
+
+function getUserName() {
+  return localStorage.getItem('sg_travel_user_name') || '旅行者' + getUserId().slice(-4);
+}
+
+function setUserName(name) {
+  localStorage.setItem('sg_travel_user_name', name);
+}
+
+/**
+ * Load pins from URL hash or localStorage.
+ */
+function loadPins() {
+  var hash = window.location.hash;
+  if (hash && hash.indexOf('#data=') === 0) {
+    try {
+      var compressed = hash.replace('#data=', '');
+      var decoded = LZString.decompressFromEncodedURIComponent(compressed);
+      if (decoded) {
+        var data = JSON.parse(decoded);
+        pins = data.pins || [];
+        if (data.users) {
+          for (var k in data.users) {
+            if (data.users.hasOwnProperty(k)) userRegistry[k] = data.users[k];
+          }
+        }
+        return;
+      }
+    } catch(e) { console.warn('Failed to load shared data', e); }
+  }
+  var saved = localStorage.getItem('sg_travel_pins');
+  if (saved) { try { pins = JSON.parse(saved); } catch(e) {} }
+}
+
+function savePins() {
+  localStorage.setItem('sg_travel_pins', JSON.stringify(pins));
+  var users = {};
+  for (var k in userRegistry) { if (userRegistry.hasOwnProperty(k)) users[k] = userRegistry[k]; }
+  users[getUserId()] = getUserName();
+  var data = { v: 1, users: users, pins: pins };
+  var compressed = LZString.compressToEncodedURIComponent(JSON.stringify(data));
+  history.replaceState(null, '', '#data=' + compressed);
+  window.__shareUrl = window.location.href;
+}
+
+/**
+ * Pin or unpin an attraction.
+ */
+function pinAttraction(attractionId, status) {
+  var existingIndex = -1;
+  for (var i = 0; i < pins.length; i++) {
+    if (pins[i].userId === getUserId() && pins[i].attractionId === attractionId) {
+      existingIndex = i;
+      break;
+    }
+  }
+  if (existingIndex >= 0) {
+    if (pins[existingIndex].status === status) {
+      pins.splice(existingIndex, 1);
+    } else {
+      pins[existingIndex].status = status;
+      pins[existingIndex].time = Date.now();
+    }
+  } else {
+    pins.push({ userId: getUserId(), userName: getUserName(), attractionId: attractionId, status: status, note: '', time: Date.now() });
+  }
+  savePins();
+  updateAllMarkers();
+  // Re-render current tab
+  var activeTab = document.querySelector('.sidebar-tabs .tab.active');
+  if (activeTab) {
+    var tabName = activeTab.getAttribute('data-tab');
+    switch (tabName) {
+      case 'days': renderDaysTab(); break;
+      case 'all': renderAllTab(); break;
+      case 'collab': renderCollabTab(); break;
+    }
+  }
+}
+
+/**
+ * Update all map markers based on current pin state.
+ */
+function updateAllMarkers() {
+  if (!window.__markers) return;
+  ATTRACTIONS.forEach(function(a) {
+    var marker = window.__markers[a.id];
+    if (!marker) return;
+    var hasPin = false;
+    for (var i = 0; i < pins.length; i++) {
+      if (pins[i].attractionId === a.id) { hasPin = true; break; }
+    }
+    marker.setIcon(createMarkerIcon(a.category, hasPin));
+    marker.setPopupContent(attractionPopup(a));
+  });
+}
+
+/**
+ * Share the current plan by copying URL.
+ */
+function sharePlan() {
+  savePins();
+  var url = window.__shareUrl || window.location.href;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() {
+      showToast('✅ 链接已复制！分享给好友一起规划吧 ✈️');
+    }).catch(function() {
+      fallbackCopy(url);
+    });
+  } else {
+    fallbackCopy(url);
+  }
+}
+
+function fallbackCopy(url) {
+  var ta = document.createElement('textarea');
+  ta.value = url;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast('✅ 链接已复制！分享给好友一起规划吧 ✈️');
+}
+
+function showToast(msg) {
+  var existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 3000);
+}
+
+function renderCollabTab() {
+  var myId = getUserId();
+  var myName = getUserName();
+
+  // Build participants list
+  var participants = {};
+  participants[myId] = myName;
+  for (var k in userRegistry) {
+    if (userRegistry.hasOwnProperty(k)) participants[k] = userRegistry[k];
+  }
+
+  var html = '<div class="collab-section">' +
+    '<h3>👤 我的名片</h3>' +
+    '<div class="name-input-group">' +
+      '<input type="text" id="nameInput" value="' + myName.replace(/"/g, '&quot;') + '" placeholder="输入你的名字..." maxlength="20">' +
+      '<button class="btn btn-sm btn-primary" onclick="saveName()">保存</button>' +
+    '</div></div>';
+
+  html += '<div class="collab-section"><h3>👥 参与成员 (' + Object.keys(participants).length + ')</h3>';
+  var colors = ['#006D77','#E29578','#9B5DE5','#E63946','#2A9D8F','#F4A261','#457B9D','#E76F51'];
+  var ci = 0;
+  for (var uid in participants) {
+    if (participants.hasOwnProperty(uid)) {
+      var isMe = uid === myId;
+      var color = colors[ci % colors.length]; ci++;
+      var userPins = pins.filter(function(p) { return p.userId === uid; });
+      var wantPins = userPins.filter(function(p) { return p.status === 'want'; });
+      var donePins = userPins.filter(function(p) { return p.status === 'done'; });
+      html += '<div style="margin-bottom:10px;padding:10px;background:#f8f9fa;border-radius:8px;">' +
+        '<span class="user-badge" style="background:' + color + '20;color:' + color + ';">' +
+          (isMe ? '⭐ ' : '') + participants[uid] + (isMe ? ' (我)' : '') +
+        '</span>';
+      if (wantPins.length > 0) {
+        html += '<div style="margin-top:6px;font-size:12px;color:var(--text-light);"><span style="font-weight:600;">🎯 想去:</span> ';
+        wantPins.forEach(function(p, idx) {
+          var a = ATTRACTIONS.find(function(x) { return x.id === p.attractionId; });
+          html += (idx > 0 ? ', ' : '') + (a ? a.name : p.attractionId);
+        });
+        html += '</div>';
+      }
+      if (donePins.length > 0) {
+        html += '<div style="margin-top:4px;font-size:12px;color:var(--text-light);"><span style="font-weight:600;">✅ 去过:</span> ';
+        donePins.forEach(function(p, idx) {
+          var a = ATTRACTIONS.find(function(x) { return x.id === p.attractionId; });
+          html += (idx > 0 ? ', ' : '') + (a ? a.name : p.attractionId);
+        });
+        html += '</div>';
+      }
+      if (userPins.length === 0) {
+        html += '<div style="margin-top:4px;font-size:12px;color:#bbb;">还没有标注任何景点</div>';
+      }
+      html += '</div>';
+    }
+  }
+  html += '</div>';
+
+  // Share section
+  html += '<div class="collab-section">' +
+    '<h3>🔗 分享计划</h3>' +
+    '<p style="font-size:13px;color:var(--text-light);margin-bottom:10px;">分享链接给好友，他们可以看到所有人的标注并添加自己的计划！</p>' +
+    '<button class="btn btn-primary" onclick="sharePlan()" style="width:100%;justify-content:center;">📤 复制分享链接</button>' +
+    '</div>';
+
+  html += '<div class="collab-section" style="padding:10px;background:#FFF8F0;border-radius:8px;font-size:12px;color:#8B6F4E;">' +
+    '<strong>💡 使用说明</strong><br>' +
+    '1. 点击景点标记或卡片上的 🎯「我想去」/ ✓「去过了」<br>' +
+    '2. 点击「复制分享链接」发送给好友<br>' +
+    '3. 好友打开链接后可以查看并添加自己的标注<br>' +
+    '4. 所有数据编码在URL中，无需注册登录</div>';
+
+  document.getElementById('sidebarContent').innerHTML = html;
+}
+
+function saveName() {
+  var input = document.getElementById('nameInput');
+  if (input && input.value.trim()) {
+    setUserName(input.value.trim());
+    showToast('✅ 名字已更新');
+    renderCollabTab();
+  }
+}
+
+// --- Bootstrap ---
+document.addEventListener('DOMContentLoaded', function () {
+  // Load saved/shared pins first
+  loadPins();
+
+  initMap();
+
+  // Update markers with pin state after they're created
+  updateAllMarkers();
+
+  // Sidebar tab rendering
+  document.addEventListener('tabchange', function(e) {
+    var tab = e.detail.tab;
+    switch (tab) {
+      case 'days': renderDaysTab(); break;
+      case 'all': renderAllTab(); break;
+      case 'weather': renderWeatherTab(); break;
+      case 'collab': renderCollabTab(); break;
+    }
+  });
+
+  // Initialize with days tab
+  renderDaysTab();
+});
+</script>
+
+</body>
+</html>
